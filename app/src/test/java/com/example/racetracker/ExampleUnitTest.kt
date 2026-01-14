@@ -1,17 +1,36 @@
 package com.example.racetracker
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 import org.junit.Assert.*
 
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * See [testing documentation](http://d.android.com/tools/testing).
- */
-class ExampleUnitTest {
+
+
+class RaceParticipantsTest {
+
+    private val raceParticipants  =  RaceParticipants(
+        ""
+    )
     @Test
-    fun addition_isCorrect() {
-        assertEquals(4, 2 + 2)
+    fun raceParticipant_RaceStarted_ProgressUpdated() = runTest {
+        val expectedProgress  = 1
+        launch { raceParticipants.run() }
+        advanceTimeBy(raceParticipants.progressDelayMillis)
+        runCurrent()
+        assertEquals(expectedProgress , raceParticipants.currentProgress)
+
     }
+    @Test
+    fun raceParticipant_RaceFinished_ProgressUpdated() = runTest {
+        val expectedProgress = 100
+        launch { raceParticipants.run() }
+        advanceTimeBy(raceParticipants.maxProgress *raceParticipants.progressDelayMillis)
+        runCurrent()
+        assertEquals(expectedProgress , raceParticipants.currentProgress)
+    }
+
 }
